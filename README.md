@@ -1,301 +1,203 @@
-# Insurance Claim Lifecycle Tracking System
+# Insurance Claim Lifecycle Tracking System (보험 청구 라이프사이클 추적 시스템)
 
-[한국어 🇰🇷](README.Ko.md)
+---
+[ENGLISH 🇬🇧](README.en.md)
 
 ---
 
-# Project Overview
+# 프로젝트 개요
 
-This project is a large-scale **Insurance Claim Lifecycle Tracking & Monitoring System** built on top of the **Stedi EDI platform**.
+이 프로젝트는 **Stedi EDI 플랫폼 기반 보험 청구 라이프사이클 추적 및 모니터링 시스템**이다.
 
-### What is Stedi?
+Stedi는 미국 의료 및 보험 산업에서 사용되는 **EDI (Electronic Data Interchange)** 트랜잭션을 API 기반으로 처리할 수 있도록 제공하는 클라우드 플랫폼이다.
 
-**Stedi** is a cloud-based platform that enables organizations to process healthcare and insurance **EDI (Electronic Data Interchange)** transactions through modern APIs.
+본 시스템은 다음 EDI 트랜잭션을 통합한다.
 
-The system integrates:
+- **837 (보험 청구 제출)**
+- **277 (청구 상태 업데이트)**
+- **835 (ERA 지급 정보)**
 
-- **837 (Claim Submission)**
-- **277 (Claim Status Update)**
-- **835 (ERA Payment)**
+이를 하나의 라이프사이클 타임라인으로 구성하여 다음을 가능하게 한다.
 
-into a unified lifecycle timeline that enables:
+- End-to-End 청구 추적
+- 실시간 상태 가시성
+- 지급 정산 관리
+- 감사 대응 이력 관리
 
-- End-to-end claim traceability  
-- Real-time status visibility  
-- Accurate payment reconciliation  
-- Audit-ready historical tracking  
-
-<img width="600" height="400" alt="project3" src="https://github.com/user-attachments/assets/579211a4-6e2f-4e39-acf7-12f46075ca86" />
-
----
-
-# Architecture Overview
-
-```
-Stedi API
-    ↓
-Initial Bulk Ingestion
-    ↓
-Database
-    ↑
-Webhook Listener → Real-Time Update
-        ↑
-EventBridge (Daily)
-        ↓
-Batch Lambda
-        ↓
-Reconciliation Logic
-        ↓
-Database
-        ↓
-Claim Lifecycle UI
-```
-
-Hybrid **Real-Time + Batch Processing Architecture**
+<img width="600" height="400" src="https://github.com/user-attachments/assets/579211a4-6e2f-4e39-acf7-12f46075ca86" />
 
 ---
 
 # Tech Stack
 
 ### Backend
+
 - Angular
 - ASP.NET Core
 - C#
 - TypeScript
-- HTML
-- CSS
 - Entity Framework Core
-- AWS Lambda (.NET)
+- AWS Lambda
 - Amazon EventBridge
 
 ### Integration
+
 - Stedi API
 - X12 EDI (837 / 277 / 835)
 
 ### Database
+
 - MySQL
 - DynamoDB
-- Optimized index strategy
-- Exception logging table
 
 ---
 
-# Project Structure
+# 프로젝트 구성
 
 <details>
-<summary>Insurance Lifecycle Display (Stedi API Integration)</summary>
+<summary>보험 라이프사이클 UI 구축</summary>
 
-- Integrated Stedi APIs
-- Retrieved insurance lifecycle data
-- Displayed:
-  - Patient information
-  - Insurance provider data
-  - Claim status updates
-  - Payment details
-- Designed and implemented initial data ingestion pipeline
-- Built backend APIs for UI consumption
+- Stedi API 연동
+- 보험 청구 데이터 수집
+- 다음 정보 UI 표시
+  - 환자 정보
+  - 보험사 정보
+  - 청구 상태
+  - 지급 내역
+- 초기 데이터 파이프라인 설계
+- UI를 위한 Backend API 구현
 
 </details>
 
 <details>
-<summary>Status Synchronization Strategy</summary>
+<summary>상태 동기화 전략</summary>
 
-Because Stedi does not guarantee full real-time reflection of all transactions, we implemented a **hybrid architecture**:
+Stedi 특성상 모든 데이터가 완전한 실시간으로 반영되지 않기 때문에  
+다음과 같은 **Hybrid 구조**를 설계하였다.
 
-- Webhook-based near real-time updates
-- Daily batch reconciliation
+- Webhook 기반 실시간 반영
+- 하루 1회 Batch 재동기화
 
-This guarantees **eventual consistency** and prevents missing lifecycle updates.
-
-</details>
-
----
-
-# My Role
-
-<details>
-<summary>Initial Data Pipeline & UI Enablement</summary>
-
-- Established first Stedi API integration
-- Designed bulk ingestion logic
-- Performed large-scale **bulk insert** for bootstrap data
-- Built lifecycle correlation between **837 / 277 / 835**
-- Implemented backend APIs powering the UI
-- Delivered initial lifecycle dashboard
-
-<img width="800" height="500" alt="EML" src="https://github.com/user-attachments/assets/7af9580a-4a39-4847-931f-14f17f28370f" />
-
-After initial release:
-
-- Teammates handled advanced filtering
-- UI design improvements
-- Additional front-end refinements
-
-</details>
-
-<details>
-<summary>Daily Batch Reconciliation</summary>
-
-I designed and implemented:
-
-- Daily scheduled batch execution
-- Watermark-based incremental fetch logic
-- Deduplication policies
-- Idempotent persistence logic
-- Exception logging system
-- Serverless execution pipeline
-
-Ensured:
-
-- No missing claim updates
-- Automatic recovery from webhook failures
-- Consistent lifecycle state integrity
+이를 통해 **Eventual Consistency**를 보장하였다.
 
 </details>
 
 ---
 
-# System Scale
+# 👨‍💻 나의 역할
 
-| Metric | Value |
-|------|------|
-| Daily Batch Traffic | Hundreds ~ Thousands |
-| Organizations | ~1000 |
-| End Users | Hundreds of thousands |
-| Average API Response Time | ~4 seconds |
-| Architecture | Event-driven + Scheduled Batch |
+<details>
+<summary>초기 데이터 파이프라인 구축</summary>
 
-Each transaction was processed independently to prevent cascading failures.
+- Stedi API 최초 연동
+- 초기 대량 데이터 Bulk Insert 처리
+- 837 / 277 / 835 상관관계 설계
+- 라이프사이클 데이터 모델 설계
+- Backend API 개발
+- UI 대시보드 구현
+
+<img width="800" height="500" src="https://github.com/user-attachments/assets/7af9580a-4a39-4847-931f-14f17f28370f" />
+
+</details>
+
+<details>
+<summary>Batch 재동기화 로직</summary>
+
+- 하루 1회 Batch 실행
+- Watermark 기반 증분 수집
+- Deduplication 정책
+- Idempotent 저장 로직
+- Exception Log Table 설계
+- AWS Serverless 아키텍처 구현
+
+</details>
 
 ---
 
-# Performance Optimization
+# 성능 최적화
 
 <details>
-<summary>Watermark-Based Incremental Fetch</summary>
-
-Instead of retrieving the full transaction history every time:
+<summary>Watermark 기반 증분 처리</summary>
 
 ```
 ProcessedAt > LastProcessedWatermark
 ```
 
-Benefits:
-
-- Reduced API calls dramatically
-- Eliminated duplicate processing
-- Improved performance
-- Lower infrastructure cost
+- API 호출 감소
+- 중복 처리 제거
+- 성능 향상
+- 비용 절감
 
 </details>
 
 <details>
-<summary>Controlled Batch Processing</summary>
+<summary>200건 단위 Batch 처리</summary>
 
-- Retrieved transactions in batches of **200**
-- Processed per page
-- Immediately persisted to database
-- Prevented excessive memory accumulation
-- Maintained system stability under load
-
-</details>
-
-<details>
-<summary>Database Optimization</summary>
-
-Since the system is write-heavy:
-
-- Removed rarely used indexes
-- Optimized insert/update execution paths
-- Reduced index maintenance overhead
-- Used batch-oriented database writes
+- 페이지 단위 처리
+- 즉시 DB 반영
+- 메모리 누적 방지
+- 시스템 안정성 확보
 
 </details>
 
 ---
 
-# Technical Decisions
+# 기술적 의사결정
 
 <details>
-<summary>Serverless Architecture (Lambda over EC2)</summary>
+<summary>Serverless 아키텍처 선택</summary>
 
-Because this is an **event-driven batch system**, we chose **AWS Lambda**.
+Event-driven Batch 구조이므로  
+EC2 대신 **AWS Lambda 기반 Serverless 구조**를 선택하였다.
 
-Advantages:
+장점:
 
-- Simpler infrastructure
-- Cost efficiency
-- Automatic scaling
-- Built-in monitoring
-- No server maintenance overhead
-
-</details>
-
-<details>
-<summary>Exception Logging Strategy</summary>
-
-To ensure no missing data:
-
-- Created dedicated **exception log table**
-- Logged:
-  - Execution ID
-  - Claim identifier
-  - Error details
-  - Timestamp
-
-This enables safe **reprocessing and audit visibility**.
+- 인프라 단순화
+- 비용 효율
+- 자동 확장
+- 서버 관리 불필요
 
 </details>
 
 ---
 
-# Data Processing Flow
+# 데이터 처리 흐름
 
 <details>
-<summary>Real-Time Path</summary>
+<summary>실시간 처리 경로</summary>
 
-- Webhook receives **277 / 835 events**
-- Immediate persistence
-- Lifecycle timeline updated instantly
+- Webhook 수신
+- 즉시 DB 반영
+- 라이프사이클 갱신
 
 </details>
 
 <details>
-<summary>Batch Path (Daily)</summary>
+<summary>Batch 처리 경로</summary>
 
-- Fetch transactions from Stedi
-- Apply watermark filtering
-- Deduplicate records
-- Insert/update database
-- Update watermark
-
-Ensures:
-
-- Eventual consistency
-- Recovery from missed webhook events
-- Complete lifecycle tracking
+- Stedi API 호출
+- Watermark 필터링
+- 중복 제거
+- DB 업데이트
 
 </details>
 
 ---
 
-# Impact
+# 프로젝트 성과
 
-- Successfully handled high-volume claim traffic
-- Eliminated missing lifecycle data
-- Reduced operational risk
-- Improved monitoring visibility
-- Maintained consistent **~4 second response time**
-- Scaled to support **1000+ organizations**
+- 대규모 트래픽 안정 처리
+- 누락 데이터 제거
+- 운영 리스크 감소
+- 평균 4초 응답 시간 유지
+- 1000+ 조직 지원
 
 ---
 
-# What This Project Demonstrates
+# 이 프로젝트가 보여주는 것
 
-- Large-scale healthcare data ingestion design
-- Hybrid real-time + batch architecture
-- Watermark-based incremental processing
-- Write-optimized database engineering
-- Production-grade reliability design
-- Serverless orchestration strategy
-- Healthcare EDI domain expertise
+- Healthcare 데이터 파이프라인 설계
+- Hybrid Event-driven + Batch 아키텍처
+- Watermark 기반 증분 처리
+- Write-optimized DB 설계
+- Serverless 아키텍처 설계
